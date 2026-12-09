@@ -97,6 +97,11 @@ function TestView({ lesson }: { lesson: NonNullable<ReturnType<typeof useAdminUs
 
   const userAnswers = lesson.userAnswers ?? {}
   const correctAnswers = lesson.correctAnswers ?? {}
+  const answeredCorrectly = (questionId: string) => {
+    const picked = new Set(userAnswers[questionId] ?? [])
+    const right = new Set(correctAnswers[questionId] ?? [])
+    return picked.size === right.size && [...picked].every((id) => right.has(id))
+  }
 
   return (
     <div className="flex flex-col gap-10">
@@ -112,7 +117,10 @@ function TestView({ lesson }: { lesson: NonNullable<ReturnType<typeof useAdminUs
           rightAnswerIds={correctAnswers[q.id] ?? []}
           selectedIds={userAnswers[q.id] ?? []}
           onSelect={() => {}}
-          isCompleted={lesson.isCompleted}
+          // A submitted test is shown locked and graded, with the full answer key revealed.
+          mode={lesson.isCompleted ? 'review' : 'editing'}
+          wasCorrect={lesson.isCompleted && answeredCorrectly(q.id)}
+          showCorrectAnswers
           showUnansweredWarning={false}
         />
       ))}
